@@ -1,5 +1,7 @@
 # VibeGuard
 
+**Live Demo:** https://vibeguard-h02a.onrender.com/
+
 Pre-launch security & reliability auditor for AI / vibe-coded apps — with plain-English **copy-paste fix prompts** for Cursor, Lovable, Bolt, and Claude.
 
 ## Features
