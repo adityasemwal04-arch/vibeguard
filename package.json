@@ -1,0 +1,12 @@
+{
+  "name": "vibeguard",
+  "version": "0.1.0",
+  "description": "Pre-launch security & reliability auditor for AI/vibe-coded apps with copy-paste fix prompts.",
+  "type": "module",
+  "main": "src/scanner.js",
+  "scripts": {
+    "scan": "node src/cli.js",
+    "web": "node src/web.js",
+    "test": "node --test"
+  }
+}
