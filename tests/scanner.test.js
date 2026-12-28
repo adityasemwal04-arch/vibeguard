@@ -86,3 +86,21 @@ test('parseGitHubRepoUrl accepts valid public repo URLs and rejects SSRF attempt
   assert.throws(() => parseGitHubRepoUrl('https://user:pass@github.com/a/b'));
   assert.throws(() => parseGitHubRepoUrl('https://github.com/only-owner'));
 });
+
+test('scanSnippet catches Supabase service_role, JWT misconfigs, and XSS sinks', () => {
+  const code = [
+    'const s = process.env.NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY;',
+    'const JWT_SECRET = "my-super-weak-secret";',
+    'jwt.verify(token, key, { algorithms: ["none"] });',
+    'el.innerHTML = userInput;',
+  ].join('\n');
+
+  const report = scanSnippet(code, 'auth.js');
+  const ids = new Set(report.findings.map((f) => f.id));
+
+  assert.equal(report.verdict, 'CRITICAL_RISK');
+  assert.ok(ids.has('SUPABASE_SERVICE_ROLE_EXPOSED'));
+  assert.ok(ids.has('HARDCODED_JWT_SECRET'));
+  assert.ok(ids.has('JWT_NONE_ALG'));
+  assert.ok(ids.has('UNSAFE_INNER_HTML'));
+});

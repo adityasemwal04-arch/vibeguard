@@ -74,6 +74,42 @@ export const LINE_RULES = [
     fixPrompt:
       'Log err.stack on the server only, and return a generic safe error message to clients in production responses.',
   },
+  {
+    id: 'SUPABASE_SERVICE_ROLE_EXPOSED',
+    severity: 'CRITICAL',
+    penalty: 25,
+    title: 'Supabase service_role key exposed in client-side env var',
+    pattern: /\b(NEXT_PUBLIC|VITE|REACT_APP|PUBLIC)_[A-Z0-9_]*SERVICE_ROLE[A-Z0-9_]*\b/,
+    fixPrompt:
+      'Never expose Supabase service_role keys with NEXT_PUBLIC_, VITE_, or REACT_APP_ prefixes. Use the anon key with Row Level Security (RLS) on the client, and keep service_role strictly on the server.',
+  },
+  {
+    id: 'HARDCODED_JWT_SECRET',
+    severity: 'CRITICAL',
+    penalty: 25,
+    title: 'Hardcoded JWT signing secret',
+    pattern: /\b(JWT_SECRET|jwtSecret)\s*[:=]\s*['"][^'"]{4,}['"]/,
+    fixPrompt:
+      'Replace this hardcoded JWT secret with process.env.JWT_SECRET, generate a strong random value (32+ bytes), and fail startup if the env var is missing in production.',
+  },
+  {
+    id: 'JWT_NONE_ALG',
+    severity: 'CRITICAL',
+    penalty: 25,
+    title: 'Insecure JWT "none" algorithm allowed',
+    pattern: /\balgorithms?\s*:\s*(\[\s*)?['"]none['"]/i,
+    fixPrompt:
+      'Remove "none" from the JWT algorithm configuration and explicitly pin a strong algorithm like HS256 or RS256 during both signing and verification.',
+  },
+  {
+    id: 'UNSAFE_INNER_HTML',
+    severity: 'HIGH',
+    penalty: 12,
+    title: 'Potential XSS via dangerouslySetInnerHTML or innerHTML', // vibeguard-ignore
+    pattern: /(dangerouslySetInnerHTML|\.innerHTML\s*=)/, // vibeguard-ignore
+    fixPrompt:
+      'Avoid raw HTML injection with dangerouslySetInnerHTML or innerHTML. Render plain text safely (textContent / React JSX) or sanitize untrusted HTML with DOMPurify first.', // vibeguard-ignore
+  },
 ];
 
 export const PROJECT_FIX_PROMPTS = {

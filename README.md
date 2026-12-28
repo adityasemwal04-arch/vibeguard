@@ -19,8 +19,36 @@ Open `http://127.0.0.1:8095`.
 
 Scan a folder from CLI:
 ```bash
-node src/cli.js /path/to/your/project
+node src/cli.js /path/to/your/project --fail-under 80
 ```
+
+Add `--json` for machine-readable output:
+```bash
+node src/cli.js /path/to/your/project --json
+```
+
+## Use as a GitHub Action (PR Security Gate)
+```yaml
+name: VibeGuard Security Audit
+on: [push, pull_request]
+
+jobs:
+  vibeguard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: adityasemwal04-arch/vibeguard@main
+        with:
+          path: "."
+          fail-under: "80"
+```
+
+## Checks Included
+- Hardcoded API keys (`OpenAI`, `Google/Gemini`, `AWS`, `GitHub`)
+- Exposed Supabase `service_role` client env vars (`NEXT_PUBLIC_`, `VITE_`, `REACT_APP_`)
+- Hardcoded JWT secrets & insecure `none` algorithm
+- Wildcard CORS (`*` / `cors()`), `eval()` / `new Function()`, XSS (`innerHTML` / `dangerouslySetInnerHTML`)
+- SQL template interpolation, leaked `err.stack`, `.env` missing from `.gitignore`, web server missing rate limiting
 
 Run tests:
 ```bash

@@ -1,0 +1,27 @@
+name: "VibeGuard Security Audit"
+description: "Pre-launch security & reliability auditor for AI-coded apps with copy-paste fix prompts."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Directory to scan"
+    required: false
+    default: "."
+  fail-under:
+    description: "Fail the workflow if the launch readiness score is below this threshold (0-100)"
+    required: false
+    default: "70"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Run VibeGuard audit
+      shell: bash
+      run: node "${{ github.action_path }}/src/cli.js" "${{ inputs.path }}" --fail-under "${{ inputs.fail-under }}"
